@@ -23,6 +23,23 @@ function removePoseIslands(c){
 }
 export const lips=['#b88078','#bc797b','#a65c65','#8a413e','#621f36'];
 export const hairs=['#28211e','#65372e','#864248','#b49063'];
+// Both girls start from similar drawings, so each gets her own features here. Nana: narrow, lifted eyes with cool grey irises and
+// a long, sharp jaw. Hachi: large round eyes with warm amber irises, a small mouth and a short, soft face.
+// Eye and mouth centers are in sprite pixels; `wide` and `tall` scale the eye, `tilt` lifts its outer corner, `chin` moves the chin down.
+const features=[{eyes:[[135,92.5],[176,92.5]],wide:1.1,tall:.84,tilt:.13,mouth:[155.5,124],lips:[1.04,.9],chin:2.2,jaw:.93,iris:[134,146,160]},
+ {eyes:[[136,94.5],[174,94.5]],wide:1.16,tall:1.42,tilt:-.05,mouth:[155.5,127],lips:[.8,.95],chin:-3.2,jaw:1.03,iris:[168,108,62]}];
+const swell=(x,y,rx,ry)=>{const d=(x/rx)**2+(y/ry)**2;return d<1?(1-d)**2:0;};
+function reshape(c,f,open){const X=96,Y=62,W=120,H=112,from=c.getImageData(X,Y,W,H),to=c.createImageData(W,H),a=from.data,b=to.data;
+ // Tint the irises first, keeping their light and dark, then bend the face.
+ if(open)for(const [ex,ey] of f.eyes)for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++){const k=Math.min(1,Math.max(0,5.6-Math.hypot(x,y))),i=((Math.round(ey)+y-Y)*W+Math.round(ex)+x-X)*4,light=(a[i]+a[i+1]+a[i+2])/3;if(!k||light>150)continue;for(let q=0;q<3;q++)a[i+q]+=(f.iris[q]*(.12+light/105)-a[i+q])*k*.6;}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const px=x+X,py=y+Y;let sx=px,sy=py;
+  f.eyes.forEach(([ex,ey],n)=>{const dx=px-ex,dy=py-ey,k=swell(dx,dy,19,15);sx-=dx*k*(1-1/f.wide);sy-=dy*k*(1-1/f.tall);sy+=(n?1:-1)*dx*k*f.tilt;});
+  const mx=px-f.mouth[0],my=py-f.mouth[1],m=swell(mx,my,22,12);sx-=mx*m*(1-1/f.lips[0]);sy-=my*m*(1-1/f.lips[1]);
+  sy-=f.chin*swell(px-155,py-145,38,20);sx-=(px-155)*(1-1/f.jaw)*swell(px-155,py-127,48,26);
+  const u=Math.max(0,Math.min(W-1.01,sx-X)),v=Math.max(0,Math.min(H-1.01,sy-Y)),u0=u|0,v0=v|0,fu=u-u0,fv=v-v0,o=(y*W+x)*4,i=(v0*W+u0)*4;
+  let alpha=0;const w=[(1-fu)*(1-fv),fu*(1-fv),(1-fu)*fv,fu*fv],at=[i,i+4,i+W*4,i+W*4+4];for(let n=0;n<4;n++)alpha+=w[n]*a[at[n]+3];b[o+3]=alpha;
+  if(alpha)for(let q=0;q<3;q++){let sum=0;for(let n=0;n<4;n++)sum+=w[n]*a[at[n]+3]*a[at[n]+q];b[o+q]=sum/alpha;}}
+ c.putImageData(to,X,Y);}
 const clamp=n=>Math.max(0,Math.min(255,n));
 export function renderDoll(state){const c=scratch.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,300,900);if(state.pose>0){const name=state.pose===1?'pose-hip':state.outfit<5?'pose-shift-punk':'pose-shift-romantic',index=state.pose===1?state.outfit:state.outfit<5?state.outfit:state.outfit-5,count=name==='pose-shift-punk'?5:name==='pose-shift-romantic'?4:9,atlas=images[name],cell=atlas.width/count,sourceWidth=state.pose===1?cell:(atlas.height-25)/3,sx=poseCenters[name][index]-sourceWidth/2;c.save();if(state.pose===1){c.beginPath();const hem=state.outfit===4?900:state.outfit===7?730:state.outfit===5?610:state.outfit===6?570:state.outfit===8?530:510;c.moveTo(40,0);c.lineTo(255,0);c.lineTo(300,180);c.lineTo(300,hem);c.lineTo(224,hem+35);c.lineTo(224,900);c.lineTo(76,900);c.lineTo(76,hem+35);c.lineTo(0,hem);c.lineTo(0,180);c.closePath();c.clip();}c.drawImage(atlas,sx,25,sourceWidth,atlas.height-25,0,0,300,900);c.restore();removePoseIslands(c);}else if(state.outfit>=6){const atlas=images.romantic,centers=[325,888,1450];c.drawImage(atlas,centers[state.outfit-6]-154,0,300,887,0,0,300,900);}else{const atlas=images.characters;const sx=12+state.outfit*295.5;c.drawImage(atlas,sx,0,Math.min(295.5,atlas.width-sx),887,0,0,300,900);}
 // Swap the head silhouette while preserving each outfit's collar and shoulders.
@@ -53,7 +70,8 @@ e.globalCompositeOperation='destination-in';e.drawImage(expressionMask,0,0);e.gl
 }
 // Makeup is composited on the same portrait used in both views and export.
 c.save();c.globalCompositeOperation='source-over';c.globalAlpha=.52;c.fillStyle=lips[state.lip];const m=state.face===1?126.5:123;c.beginPath();c.moveTo(145,m);c.quadraticCurveTo(151,m-6,156,m-2);c.quadraticCurveTo(163,m-6,168,m);c.quadraticCurveTo(156,m+11,145,m);c.fill(); // Hachi's mouth sits lower
-c.globalAlpha=state.blush/165;for(const x of [131,183]){const g=c.createRadialGradient(x,109,1,x,109,17);g.addColorStop(0,'#ce6c79');g.addColorStop(1,'#ce6c7900');c.fillStyle=g;c.fillRect(x-18,94,36,31);}c.globalAlpha=.9;c.strokeStyle='#2d1c25';c.lineWidth=state.liner===2?2:state.liner===1?1.25:.2;if(state.liner&&faceFrame!==1&&faceFrame!==2){for(const [a,b] of [[124,145],[170,192]]){c.beginPath();c.moveTo(a,93);c.quadraticCurveTo((a+b)/2,87,b,92);if(state.liner===2)c.lineTo(b+4,88);c.stroke();}}c.restore();
+c.globalAlpha=state.blush/165;for(const x of [131,183]){const g=c.createRadialGradient(x,109,1,x,109,17);g.addColorStop(0,'#ce6c79');g.addColorStop(1,'#ce6c7900');c.fillStyle=g;c.fillRect(x-18,94,36,31);}c.globalAlpha=.9;c.strokeStyle='#2d1c25';c.lineWidth=state.liner===2?2:state.liner===1?1.25:.2;if(state.liner&&faceFrame!==1&&faceFrame!==2){const low=state.face===1?1.5:0;for(const [inner,outer,wing] of [[145,124,-4],[170,192,4]]){c.beginPath();c.moveTo(inner,93+low);c.quadraticCurveTo((inner+outer)/2,87+low,outer,92+low);if(state.liner===2)c.lineTo(outer+wing,88+low);c.stroke();}}c.restore();
+reshape(c,features[state.face===1?1:0],faceFrame===0||faceFrame===3);
 if(state.accessory>=0&&state.accessory<3){const w=images.wardrobe;const col=state.accessory;const boxes=[[35,877,375,336],[440,905,385,276],[866,892,368,339]];const [x,y,sw,sh]=boxes[col];c.drawImage(w,x,y,sw,sh,128,col===2?163:162,60,col===1?27:col===2?56:57);}
 if(state.accessory>=3){const j=images.jewelry,size=j.width/3;c.drawImage(j,(state.accessory-3)*size,0,size,size,126,159,63,65);}
 if(state.earrings>=0){const j=images.jewelry,size=j.width/3;const shapes=[[60,550,130,185],[480,465,130,350],[897,515,143,245]];const [x,y,w,h]=shapes[state.earrings];const width=state.earrings===0?8:9,height=state.earrings===1?27:16;for(const dx of [115,190])c.drawImage(j,x,y,w,h,dx,112,width,height);}
