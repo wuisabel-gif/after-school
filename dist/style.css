@@ -87,3 +87,7 @@ header>.lang+.sound,header>.sound+.help{margin-left:-14px}
 @media(max-width:720px){.stage>canvas{height:calc(100% - 178px)}.nav{white-space:nowrap}:lang(ja) nav{gap:14px}:lang(ja) .nav{font-size:14px}}
 /* Desktop: side columns scroll on their own, so the characters never leave the screen while browsing. */
 @media(min-width:1101px) and (min-height:794px){.vanity,.wardrobe{height:calc(100svh - 94px);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.studio{min-height:0}}
+/* Play together: cheers replace the character switch, and each cheer pops up over whoever sent it. */
+[data-cheer],.duo #who-controls span,.duo [data-who]{display:none}.duo [data-cheer]{display:block}#duo{background:var(--wine);color:var(--paper)}#duo-progress{display:block;font-size:15px;white-space:nowrap}#duo-progress[hidden]{display:none}.waiting{margin:14px 0 0;font-style:italic;font-size:18px;color:var(--muted);animation:breathe 1.6s ease-in-out infinite alternate}#cut-actions .waiting{margin:0;white-space:nowrap}@keyframes breathe{to{opacity:.45}}
+.bubble{position:absolute;top:24%;margin-left:3%;z-index:4;padding:9px 16px;border-radius:18px 18px 18px 4px;background:var(--paper);color:var(--wine);font-size:21px;font-style:italic;box-shadow:0 6px 18px #0005;pointer-events:none;white-space:nowrap}#invite-link{width:100%;font-size:16px}
+@media(max-width:720px){.bubble{font-size:14px;padding:5px 10px;margin-left:9%;top:29%}#duo-progress{font-size:12px}}
