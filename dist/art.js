@@ -26,7 +26,7 @@ export function renderDoll(state){const c=scratch.getContext('2d',{willReadFrequ
 {
   const shifted=state.pose===2;c.clearRect(0,0,300,shifted?134:145); // this pose's shoulders start higher
   c.save();c.beginPath();c.moveTo(137,145);c.lineTo(177,145);c.lineTo(168,173);c.lineTo(146,173);c.closePath();c.clip();c.clearRect(130,140,55,40);c.restore();
-  if(!shifted){const jacket=state.outfit===0?11:0;c.clearRect(78,145,48+jacket,13); c.clearRect(190-jacket,145,48+jacket,13);}
+  if(!shifted){const jacket=state.outfit===0||(state.hairstyle===2&&state.outfit>=6)?11:0;c.clearRect(78,145,48+jacket,13); c.clearRect(190-jacket,145,48+jacket,13);}
   const head=images[state.face===1?'hachi-hairstyles':'hairstyles'],cell=head.width/4;
   c.save(); c.beginPath(); c.rect(0,0,300,145); c.rect(0,145,137,100); c.moveTo(137,145);c.lineTo(177,145);c.lineTo(168,173);c.lineTo(146,173);c.closePath();c.rect(177,145,123,100); c.clip();
   // Hair color is applied to the head layer alone, so dark tops under it keep their color.
