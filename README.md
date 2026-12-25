@@ -11,7 +11,7 @@ This edition uses complete outfit sprites, rather than freely mixing every top a
 
 **Voices:** Story chapters are narrated, and Nana and Hachi each say a line when you switch to them or earn four stars, in English or Japanese. The 🔊 button mutes them. Lines are prerecorded with macOS voices; regenerate them with `node scripts/make-voices.mjs`. For natural-sounding voices, run `node scripts/make-voices.mjs --export` to get `scripts/voice-lines.csv` (every line, speaker and file name), generate the audio with a voice service such as ElevenLabs, save each file under the name in the `file` column, then run `node scripts/make-voices.mjs --import <folder>`. The game picks the new files up without code changes.
 
-**Cutscenes:** Starting a story chapter plays a short scene: both Nanas on the dressing-room set, a slow push-in, the chapter title and narrated subtitles. Press Skip or Escape to jump straight to styling. After the narration, Nana and Hachi talk in voiced lines and you choose how to reply; your choice changes how the chapter ends. Each chapter has its own light and weather, and whoever is speaking steps forward and nods along.
+**Story scenes:** Each chapter plays on its own moving set: the night train, room 707, Blast's basement club, a street at dusk and the Trapnest arena, all painted in code. Nana and Hachi walk in wearing the looks you gave them, talk in voiced lines, and you choose how to reply; your choice changes the ending. The camera leans toward whoever is speaking. Four stars plays the ending as a scene, and finished chapters can be watched again. Press Skip or Escape to jump straight to styling.
 
 **Record your look:** In the save dialog, Record video captures six seconds of your styled character on the set, with her voice line, and downloads it (MP4 where the browser supports it, otherwise WebM).
 
@@ -23,6 +23,7 @@ Serve `dist/` with any static server, for example `python3 -m http.server 5174 -
 - `dist/style.css`: responsive editorial design
 - `dist/app.js`: controls, challenges, undo and saved-look storage
 - `dist/art.js`: generated sprite atlas rendering and makeup compositing
+- `dist/sets.js`: the five animated story locations
 - `dist/fx.js`: particles for ambience, outfit changes, stars and cutscene weather
 - `dist/puppet.js`: WebGL shader that bends the finished sprite for idle motion, swing and outfit transitions
 - `dist/assets/`: original generated production artwork
