@@ -2,42 +2,31 @@ import {t} from './i18n.js';
 export const images = {};
 const poseCenters={};
 export async function loadArt(){await Promise.all(['characters','wardrobe','dressing-room','hairstyles','jewelry','romantic','pose-hip','pose-shift-punk','pose-shift-romantic','expressions','hachi-hairstyles','hachi-expressions'].map(name=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{images[name]=image;if(name.startsWith('pose-')){const count=name==='pose-shift-punk'?5:name==='pose-shift-romantic'?4:9,probe=document.createElement('canvas');probe.width=image.width;probe.height=image.height;const ctx=probe.getContext('2d');ctx.drawImage(image,0,0);const row=ctx.getImageData(0,50,image.width,1).data,cell=image.width/count;poseCenters[name]=Array.from({length:count},(_,i)=>{let min=Infinity,max=-Infinity;for(let x=Math.ceil(i*cell);x<Math.floor((i+1)*cell);x++)if(row[x*4+3]>60){min=Math.min(min,x);max=Math.max(max,x);}return min===Infinity?(i+.5)*cell:(min+max)/2;});}resolve()};image.onerror=()=>reject(new Error(`Could not load ${name}`));image.src=`assets/${name}.webp`;})));}
-// The weight-shift art leans wider than the 300px frame. One gentle lean from hip to foot brings the far boot back in,
-// and full skirts are narrowed where they need it, smoothed down the figure so no edge is cut and nothing kinks.
+// Posed figures are wider than the 300px frame. Lift each one whole out of its sheet, then fit it: one gentle lean from
+// hip to foot brings a far boot back in, and elbows or full skirts are narrowed where they need it, smoothed down the
+// figure so no edge is cut and nothing kinks.
 const fits={};
-function fitRows(name,index,atlas,mid,ratio){return fits[name+index]??=(()=>{const c=document.createElement('canvas');c.width=300;c.height=900;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(atlas,mid-195,25,350,atlas.height-25,0,0,300,900);const d=x.getImageData(0,0,300,900).data;
- const edges=Array.from({length:900},(_,y)=>{let l=0,r=0;for(let i=0;y>130&&i<300;i++)if(d[(y*300+i)*4+3]>40){const at=(i*350/300-195)*ratio;l=Math.min(l,at);r=Math.max(r,at);}return[l,r];});
+function fitPose(name,index){return fits[name+index]??=(()=>{const atlas=images[name],scale=900/(atlas.height-25),w=Math.ceil(380*scale),mid=Math.round(200*scale),art=document.createElement('canvas');art.width=w;art.height=900;
+ const x=art.getContext('2d',{willReadFrequently:true});x.drawImage(atlas,poseCenters[name][index]-200,25,380,atlas.height-25,0,0,w,900);const frame=x.getImageData(0,0,w,900),p=frame.data,mine=new Uint8Array(w*900),queue=[40*w+mid];mine[queue[0]]=1;
+ while(queue.length){const n=queue.pop(),col=n%w;for(const m of [n-w,n+w,col?n-1:-1,col<w-1?n+1:-1])if(m>=0&&m<w*900&&!mine[m]&&p[m*4+3]>=16){mine[m]=1;queue.push(m);}}
+ const edges=Array.from({length:900},(_,y)=>{let l=0,r=0;for(let i=0;i<w;i++){const n=y*w+i;if(!mine[n])p[n*4+3]=0;else if(y>130){l=Math.min(l,i-mid);r=Math.max(r,i-mid);}}return[l,r];});x.putImageData(frame,0,0);
  const lean=Math.max(0,...edges.slice(650).map(([l])=>-l-152)),ease=y=>{const k=Math.max(0,Math.min(1,(y-330)/480));return lean*k*k*(3-2*k);};
  const need=edges.map(([l,r],y)=>Math.min(1,(152+ease(y))/Math.max(1,-l),(140-ease(y))/Math.max(1,r))),low=need.map((_,y)=>Math.min(...need.slice(Math.max(0,y-60),y+61)));
- return low.map((_,y)=>{let sum=0,n=0;for(let q=-60;q<=60;q++){const w=61-Math.abs(q);sum+=w*low[Math.max(0,Math.min(899,y+q))];n+=w;}return[sum/n,ease(y)];});})();}
+ const out=document.createElement('canvas');out.width=300;out.height=900;const o=out.getContext('2d');
+ for(let y=0;y<900;y++){let sum=0,n=0;for(let q=-60;q<=60;q++){const k=61-Math.abs(q);sum+=k*low[Math.max(0,Math.min(899,y+q))];n+=k;}const k=sum/n;o.drawImage(art,0,y,w,1,156+ease(y)-mid*k,y,w*k,1);}return out;})();}
 const scratch=document.createElement('canvas');scratch.width=300;scratch.height=900;
 const headLayer=document.createElement('canvas');headLayer.width=300;headLayer.height=225;
 const expressionLayer=document.createElement('canvas');expressionLayer.width=300;expressionLayer.height=200;
 const expressionMask=document.createElement('canvas');expressionMask.width=300;expressionMask.height=200;
-function removePoseIslands(c){
-  const frame=c.getImageData(0,0,300,900),p=frame.data,seen=new Uint8Array(270000),queue=new Int32Array(270000);
-  for(let start=0;start<270000;start++){
-    if(seen[start]||p[start*4+3]<24)continue;
-    let head=0,tail=1;queue[0]=start;seen[start]=1;
-    while(head<tail){const n=queue[head++],x=n%300,y=(n/300)|0;
-      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-        if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx<0||xx>=300||yy<0||yy>=900)continue;
-        const next=yy*300+xx;if(!seen[next]&&p[next*4+3]>=24){seen[next]=1;queue[tail++]=next;}
-      }
-    }
-    if(tail<3000)for(let i=0;i<tail;i++)p[queue[i]*4+3]=0;
-  }
-  c.putImageData(frame,0,0);
-}
 export const lips=['#b88078','#bc797b','#a65c65','#8a413e','#621f36'];
 export const hairs=['#28211e','#65372e','#864248','#b49063'];
 const clamp=n=>Math.max(0,Math.min(255,n));
-export function renderDoll(state){const c=scratch.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,300,900);if(state.pose>0){const name=state.pose===1?'pose-hip':state.outfit<5?'pose-shift-punk':'pose-shift-romantic',index=state.pose===1?state.outfit:state.outfit<5?state.outfit:state.outfit-5,count=name==='pose-shift-punk'?5:name==='pose-shift-romantic'?4:9,atlas=images[name],cell=atlas.width/count,sourceWidth=state.pose===1?cell:(atlas.height-25)/3,sx=poseCenters[name][index]-sourceWidth/2;c.save();if(state.pose===1){c.beginPath();const hem=state.outfit===4?900:state.outfit===7?730:state.outfit===5?610:state.outfit===6?570:state.outfit===8?530:510;c.moveTo(40,0);c.lineTo(255,0);c.lineTo(300,180);c.lineTo(300,hem);c.lineTo(224,hem+35);c.lineTo(224,900);c.lineTo(76,900);c.lineTo(76,hem+35);c.lineTo(0,hem);c.lineTo(0,180);c.closePath();c.clip();}if(state.pose===2){const tall=(atlas.height-25)/900,mid=poseCenters[name][index],rows=fitRows(name,index,atlas,mid,1/tall);for(let y=0;y<900;y++){const [k,shift]=rows[y];c.drawImage(atlas,mid-215,25+y*tall,380,tall,156+shift-215/tall*k,y,380/tall*k,1);}}else c.drawImage(atlas,sx,25,sourceWidth,atlas.height-25,0,0,300,900);c.restore();removePoseIslands(c);}else if(state.outfit>=6){const atlas=images.romantic,centers=[325,888,1450];const x=centers[state.outfit-6];/* These skirts are wider than the frame: keep the middle 1:1 and ease the outer edges in. */for(const [from,width,to,fit] of [[-167,39,0,26],[-128,244,26,244],[116,46,270,30]])c.drawImage(atlas,x+from,0,width,887,to,0,fit,900);}else{const atlas=images.characters;const sx=12+state.outfit*295.5;c.drawImage(atlas,sx,0,Math.min(295.5,atlas.width-sx),887,0,0,300,900);}
+export function renderDoll(state){const c=scratch.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,300,900);if(state.pose>0)c.drawImage(state.pose===1?fitPose('pose-hip',state.outfit):state.outfit<5?fitPose('pose-shift-punk',state.outfit):fitPose('pose-shift-romantic',state.outfit-5),0,0);else if(state.outfit>=6){const atlas=images.romantic,centers=[325,888,1450];const x=centers[state.outfit-6];/* These skirts are wider than the frame: keep the middle 1:1 and ease the outer edges in. */for(const [from,width,to,fit] of [[-167,39,0,26],[-128,244,26,244],[116,46,270,30]])c.drawImage(atlas,x+from,0,width,887,to,0,fit,900);}else{const atlas=images.characters;const sx=12+state.outfit*295.5;c.drawImage(atlas,sx,0,Math.min(295.5,atlas.width-sx),887,0,0,300,900);}
 // Swap the head silhouette while preserving each outfit's collar and shoulders.
 {
   const shifted=state.pose===2;c.clearRect(0,0,300,shifted?134:145); // this pose's shoulders start higher
   c.save();c.beginPath();c.moveTo(137,145);c.lineTo(177,145);c.lineTo(168,173);c.lineTo(146,173);c.closePath();c.clip();c.clearRect(130,140,55,40);c.restore();
-  if(!shifted){c.clearRect(78,145,48,13); c.clearRect(190,145,48,13);}
+  if(!shifted){const jacket=state.outfit===0?11:0;c.clearRect(78,145,48+jacket,13); c.clearRect(190-jacket,145,48+jacket,13);}
   const head=images[state.face===1?'hachi-hairstyles':'hairstyles'],cell=head.width/4;
   c.save(); c.beginPath(); c.rect(0,0,300,145); c.rect(0,145,137,100); c.moveTo(137,145);c.lineTo(177,145);c.lineTo(168,173);c.lineTo(146,173);c.closePath();c.rect(177,145,123,100); c.clip();
   // Hair color is applied to the head layer alone, so dark tops under it keep their color.
@@ -63,7 +52,7 @@ c.save();c.globalCompositeOperation='source-over';c.globalAlpha=.52;c.fillStyle=
 if(state.accessory>=0&&state.accessory<3){const w=images.wardrobe;const col=state.accessory;const boxes=[[35,877,375,336],[440,905,385,276],[866,892,368,339]];const [x,y,sw,sh]=boxes[col];c.drawImage(w,x,y,sw,sh,128,col===2?163:162,60,col===1?27:col===2?56:57);}
 if(state.accessory>=3){const j=images.jewelry,size=j.width/3;c.drawImage(j,(state.accessory-3)*size,0,size,size,126,159,63,65);}
 if(state.earrings>=0){const j=images.jewelry,size=j.width/3;const shapes=[[60,550,130,185],[480,465,130,350],[897,515,143,245]];const [x,y,w,h]=shapes[state.earrings];const width=state.earrings===0?8:9,height=state.earrings===1?27:16;for(const dx of [115,190])c.drawImage(j,x,y,w,h,dx,112,width,height);}
-if(state.bracelet>=0){const j=images.jewelry,size=j.width/3;c.save();c.translate(state.pose===1?97:state.outfit===4?41:state.outfit===5?32:39,state.pose===1?327:435);c.rotate(-.16);c.drawImage(j,state.bracelet*size,size*2,size,size,-9,-6,20,16);c.restore();}
+if(state.bracelet>=0){const j=images.jewelry,size=j.width/3;c.save();c.translate(state.pose===1?104:state.outfit===4?41:state.outfit===5?32:39,state.pose===1?327:435);c.rotate(-.16);c.drawImage(j,state.bracelet*size,size*2,size,size,-9,-6,20,16);c.restore();}
 return scratch;}
 const live=document.createElement('canvas');live.width=300;live.height=900;
 let liveKey='';
