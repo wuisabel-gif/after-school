@@ -34,6 +34,8 @@ const hems=[500,500,500,500,0,610,560,725,525];
 const actors={};
 // Two characters trading places keep their own motion and textures.
 export function swapActors(a,b){[actors[a],actors[b]]=[actors[b],actors[a]];}
+// Forget the last look, so whoever enters a new scene arrives dressed instead of changing on the way in.
+export function enter(name){const a=actors[name];if(a){a.wear=undefined;a.from=-9;}}
 export function kick(name,force){if(actors[name])actors[name].speed+=force;}
 // Draws `sprite` bent for this moment. A new `look` (what she wears) sweeps or fades in from the previous one.
 export function drawPuppet(canvas,name,sprite,state,{time,look=0,talk=0}={}){
