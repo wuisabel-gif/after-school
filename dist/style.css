@@ -44,7 +44,7 @@ dialog[open]{animation:fade .3s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{
 .story-list{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px;counter-reset:day}.story-card{border:1px solid var(--line);padding:16px 20px;border-left:3px solid var(--wine)}.story-card h3{font-size:26px;font-style:italic;margin:0 0 6px}.story-card p{font:14px/1.7 'DM Sans',sans-serif;margin:0}.story-card .dialog-button{margin-top:12px;font-size:16px;padding:9px 16px}.story-card.locked{opacity:.5;border-left-color:var(--line)}.story-card.done h3:after{content:' ★';color:var(--wine);font-style:normal}.story-outro{font-style:italic;font-size:20px;line-height:1.5;color:var(--wine);margin-top:10px!important;font-family:'Cormorant Garamond',Georgia,serif!important}
 @media(max-width:720px){nav{gap:20px}.nav{font-size:17px}}
 /* Two Nanas: the one not being styled waits behind, a little smaller and dimmer. */
-#character{left:58%}#partner{left:31%;transform:translateX(-50%) scale(.86);opacity:.9;filter:brightness(.82) drop-shadow(4px 6px 6px #0004);cursor:pointer;transition:filter .25s}#partner:hover{filter:brightness(1) drop-shadow(4px 6px 6px #0004)}
+#character{left:58%}#partner{left:31%;transform:translateX(-50%);opacity:.9;filter:brightness(.82) drop-shadow(4px 6px 6px #0004);cursor:pointer;transition:filter .25s}#partner:hover{filter:brightness(1) drop-shadow(4px 6px 6px #0004)}
 @media(min-width:721px){.stage>canvas{height:calc(100% - 220px)}}@media(min-width:721px) and (max-width:1100px){.stage>canvas{height:calc(100% - 250px)}}
 @media(max-width:720px){.stage>canvas{height:calc(100% - 180px)}#character{left:60%}#partner{left:30%}}
 /* Tonight's look moves to the right so the character standing behind stays fully visible. */
@@ -58,18 +58,18 @@ header>.lang+.sound,header>.sound+.help{margin-left:-14px}
 :lang(ja) body{font-family:'Cormorant Garamond',Georgia,'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif}:lang(ja) .brand small,:lang(ja) .wardrobe-heading h1{letter-spacing:0}
 /* Story scenes: a moving set, both Nanas, and a camera that leans toward whoever is speaking */
 #cutscene{position:fixed;inset:0;z-index:30;background:#120d0c;overflow:clip;display:grid;place-items:end center}#cutscene[hidden]{display:none}
-.cut-world{position:absolute;inset:0;transition:transform 1.5s cubic-bezier(.3,.1,.2,1);transform-origin:50% 40%;--rise:88vh;--fall:80vh}
+.cut-world{position:absolute;inset:0;transition:transform 1.5s cubic-bezier(.3,.1,.2,1);transform-origin:50% 40%;--rise:86vh}
 #cutscene[data-focus=lead] .cut-world{transform:scale(1.13) translateX(-5.5%)}#cutscene[data-focus=back] .cut-world{transform:scale(1.13) translateX(5.5%)}
 .cut-world canvas{position:absolute}#cut-set{inset:-3%;width:106%;height:106%;object-fit:cover;filter:blur(1.2px);transition:filter 1.2s}#cutscene:not([data-focus='']) #cut-set{filter:blur(3px)}
-#cut-lead,#cut-back{bottom:0;width:auto;transform-origin:50% 100%;transition:scale .5s cubic-bezier(.2,.8,.2,1),filter .4s;filter:drop-shadow(0 10px 20px #0008)}#cut-lead{height:var(--rise);left:calc(50% + 1vh)}#cut-back{height:var(--fall);left:calc(50% - 31vh)}
-.speaking{scale:1.04;filter:brightness(1.06) drop-shadow(0 10px 20px #0008)!important}.listening{filter:brightness(.72) drop-shadow(0 10px 20px #0008)!important}
+#cut-lead,#cut-back{bottom:0;width:auto;transform-origin:50% 100%;transition:scale .5s cubic-bezier(.2,.8,.2,1),filter .4s;filter:drop-shadow(0 10px 20px #0008)}#cut-lead{height:var(--rise);left:calc(50% + 1vh)}#cut-back{height:var(--rise);left:calc(50% - 31vh)}
+.speaking{filter:brightness(1.06) drop-shadow(0 10px 20px #0008)!important}.listening{filter:brightness(.72) drop-shadow(0 10px 20px #0008)!important}
 .cut-card{position:relative;z-index:2;width:min(980px,94vw);margin:0 0 3vh;padding:14px 26px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 28px;align-items:center;background:#f3ecdcee;box-shadow:0 10px 40px #0007}
 #cut-title{grid-column:1/-1;margin:0;font-size:clamp(19px,2vw,24px);font-style:italic;font-weight:500;color:var(--wine)}#cut-text{margin:0;font-size:clamp(17px,2.2vw,22px);line-height:1.5}
 #cut-skip{position:absolute;top:18px;right:18px;z-index:3;background:#f3ecdcdd;padding:8px 16px;border-radius:999px}
 #cutscene.play{animation:rise .5s}#cutscene.play #cut-lead{animation:walk 1.7s cubic-bezier(.3,.6,.3,1) .2s backwards}#cutscene.play #cut-back{--from:-46vw;animation:walk 1.9s cubic-bezier(.3,.6,.3,1) backwards}#cutscene.play .cut-card{animation:fade 1s ease-out 1s backwards}
 /* They walk in from the wings, one small bob per step. */
 @keyframes walk{0%{translate:var(--from,46vw) 0}20%{translate:calc(var(--from,46vw)*.7) -1.1vh}40%{translate:calc(var(--from,46vw)*.42) 0}60%{translate:calc(var(--from,46vw)*.2) -.9vh}80%{translate:calc(var(--from,46vw)*.05) 0}100%{translate:0 0}}
-@media(max-width:720px){.cut-world{--rise:64vh;--fall:58vh;bottom:20vh}#cut-set{height:calc(103% + 21vh)}#cut-back{left:calc(50% - 22vh)}#cut-lead{left:calc(50% + .5vh)}.cut-card{padding:14px 18px;grid-template-columns:1fr}#cut-actions{margin-top:8px}}
+@media(max-width:720px){.cut-world{--rise:62vh;bottom:20vh}#cut-set{height:calc(103% + 21vh)}#cut-back{left:calc(50% - 22vh)}#cut-lead{left:calc(50% + .5vh)}.cut-card{padding:14px 18px;grid-template-columns:1fr}#cut-actions{margin-top:8px}}
 :lang(ja) .portrait-note{letter-spacing:0;font-size:12px;line-height:1.5}:lang(ja) .portrait-note span{font-size:16px;line-height:1.3}:lang(ja) .challenge-note #challenge-title{font-size:30px}
 /* Phones: the stage stays pinned while the vanity and wardrobe scroll under it, so every change is visible. */
 @media(max-width:720px){.stage{position:sticky;top:0;z-index:5;height:58svh;min-height:430px;box-shadow:0 6px 16px #0003}.stage>canvas{height:calc(100% - 150px);bottom:62px}.toolbar{bottom:10px}.toolbar button{padding:10px 4px}.challenge-note{bottom:72px;width:104px;padding:8px 9px}.challenge-note small{font-size:10px}.challenge-note #challenge-title{font-size:17px;padding:4px 0}.challenge-note #check-look{font-size:11px}.character-controls{top:6px;gap:3px}}
