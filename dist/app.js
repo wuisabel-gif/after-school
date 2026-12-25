@@ -2,7 +2,7 @@ import {story,signatures,scenes} from './story.js';
 import {judge} from './judge.js';
 import {sfx,setMusic,setMuted as muteSound} from './sound.js';
 import {lang,t,tf,localize} from './i18n.js';
-import {swapActors,kick,drawPuppet} from './puppet.js';
+import {swapActors,kick,enter,drawPuppet} from './puppet.js';
 import {createFx} from './fx.js';
 import {drawSet} from './sets.js';
 import {images,loadArt,sprite,drawViews,renderDoll,drawItem,drawCosmetic,drawHair,exportLook,lips,hairs} from './art.js';
@@ -38,7 +38,7 @@ if(mode!=='ending')beats.push({text:t(story[i][2]),key:`ch${n}-intro`},...talk.l
 if(mode!=='intro'){beats.push({text:t(story[i][3]),key:`ch${n}-outro`});if(said)beats.push({text:t(said.ending)});if(!story[i+1])beats.push({text:t('To be continued, in room 707.')});}return beats;}
 function cutscene(i,mode='intro'){const el=$('#cutscene');$('#modal').close();el.getAnimations().forEach(a=>a.cancel());
 $('#cut-title').textContent=t(story[i][1]);el.hidden=false;el.dataset.chapter=i+1;el.classList.remove('play');void el.offsetWidth;el.classList.add('play');
-scene={i,mode,pos:-1,speaker:''};paintScene();cutFx.clear();if(!calm.matches)cutFx.ambient(weather[i]);$('#cut-skip').onclick=endScene;go(0);}
+scene={i,mode,pos:-1,speaker:''};enter('#cut-lead');enter('#cut-back');paintScene();cutFx.clear();if(!calm.matches)cutFx.ambient(weather[i]);$('#cut-skip').onclick=endScene;go(0);}
 function paintScene(){drawSet($('#cut-set'),scene.i);for(const [id,s] of [['#cut-lead',state],['#cut-back',other]])drawPuppet($(id),id,sprite(s),s);}
 function endScene(){if(!scene)return;const el=$('#cutscene'),title=story[scene.i][1],close=()=>{scene=null;el.hidden=true;cutFx.clear();};voice?.pause();if(scene.mode==='intro')toast(t(title));$('#cut-skip').onclick=null;$('#cut-actions').replaceChildren();if(calm.matches)close();else el.animate([{opacity:1},{opacity:0}],{duration:380,easing:'ease-in'}).onfinish=close;}
 function go(pos){const {i,mode}=scene,beats=script(i,mode),beat=beats[pos];if(!beat){endScene();return;}scene.pos=pos;const speaker=scene.speaker=beat.speaker||'';
