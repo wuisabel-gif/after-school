@@ -1,4 +1,5 @@
 import {t} from './i18n.js';
+import {drawPuppet} from './puppet.js';
 export const images = {};
 const poseCenters={};
 export async function loadArt(){await Promise.all(['characters','wardrobe','dressing-room','hairstyles','jewelry','romantic','pose-hip','pose-shift-punk','pose-shift-romantic','expressions','hachi-hairstyles','hachi-expressions'].map(name=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{images[name]=image;if(name.startsWith('pose-')){const count=name==='pose-shift-punk'?5:name==='pose-shift-romantic'?4:9,probe=document.createElement('canvas');probe.width=image.width;probe.height=image.height;const ctx=probe.getContext('2d');ctx.drawImage(image,0,0);const row=ctx.getImageData(0,50,image.width,1).data,cell=image.width/count;poseCenters[name]=Array.from({length:count},(_,i)=>{let min=Infinity,max=-Infinity;for(let x=Math.ceil(i*cell);x<Math.floor((i+1)*cell);x++)if(row[x*4+3]>60){min=Math.min(min,x);max=Math.max(max,x);}return min===Infinity?(i+.5)*cell:(min+max)/2;});}resolve()};image.onerror=()=>reject(new Error(`Could not load ${name}`));image.src=`assets/${name}.webp`;})));}
@@ -57,14 +58,15 @@ if(state.accessory>=3){const j=images.jewelry,size=j.width/3;c.drawImage(j,(stat
 if(state.earrings>=0){const j=images.jewelry,size=j.width/3;const shapes=[[60,550,130,185],[480,465,130,350],[897,515,143,245]];const [x,y,w,h]=shapes[state.earrings];const width=state.earrings===0?8:9,height=state.earrings===1?27:16;for(const dx of [115,190])c.drawImage(j,x,y,w,h,dx,112,width,height);}
 if(state.bracelet>=0){const j=images.jewelry,size=j.width/3;c.save();c.translate(state.pose===1?97:state.outfit===4?41:state.outfit===5?32:39,state.pose===1?327:435);c.rotate(-.16);c.drawImage(j,state.bracelet*size,size*2,size,size,-9,-6,20,16);c.restore();}
 return scratch;}
-const live=document.createElement('canvas');live.width=300;live.height=900;
-let liveKey='';
-export function drawViews(state,frame={}){
- const selectedFace=frame.faceFrame??state.expression??0,key=JSON.stringify([state,selectedFace]);
- if(key!==liveKey){const l=live.getContext('2d');l.clearRect(0,0,300,900);l.drawImage(renderDoll({...state,expression:selectedFace}),0,0);liveKey=key;}
- const canvas=document.querySelector('#character'),c=canvas.getContext('2d');c.clearRect(0,0,600,1800);
- c.drawImage(live,0,0,600,1800); // ponytail: whole figure moves via CSS; splitting the head here left a shoulder seam
- const portrait=document.querySelector('#portrait'),p=portrait.getContext('2d');p.fillStyle='#d6c6b3';p.fillRect(0,0,400,440);p.save();p.translate(200,300);p.rotate((frame.tilt||0)*.6);p.translate(-200,-300);p.drawImage(live,67,8,177,210,0,(frame.headY||0)*1.5,400,475);p.restore();
+// Finished sprites, kept so a blink or a repeated look does not repaint 270,000 pixels.
+const sprites=new Map();
+export function sprite(state,expression=state.expression??0){const key=JSON.stringify([state,expression]);let art=sprites.get(key);if(art)sprites.delete(key);else{art=document.createElement('canvas');art.width=300;art.height=900;art.getContext('2d').drawImage(renderDoll({...state,expression}),0,0);if(sprites.size>15)sprites.delete(sprites.keys().next().value);}sprites.set(key,art);return art;}
+// Stage and close-up. `frame` holds {time,look,face,otherFace}; without a time everything is drawn still.
+export function drawViews(state,other,frame={}){
+ const canvas=document.querySelector('#character');
+ drawPuppet(document.querySelector('#partner'),'partner',sprite(other,frame.otherFace),other,{time:frame.time,look:(frame.look||0)*.5});
+ drawPuppet(canvas,'lead',sprite(state,frame.face),state,frame);
+ const p=document.querySelector('#portrait').getContext('2d');p.fillStyle='#d6c6b3';p.fillRect(0,0,400,440);p.drawImage(canvas,134,16,354,420,0,0,400,475);
 }
 
 export function drawItem(canvas,category,index,state){canvas.width=300;canvas.height=300;const c=canvas.getContext('2d');c.clearRect(0,0,300,300);if(category==='clothes'&&index>=6){const doll=renderDoll({...state,outfit:index,pose:0});c.drawImage(doll,45,145,225,565,65,5,170,285);}else if(category==='clothes'){const boxes=[[0,0,420,410],[436,0,391,405],[838,0,415,410],[0,409,424,420],[451,417,373,481],[839,409,415,490]];const [x,y,w,h]=boxes[index];c.drawImage(images.wardrobe,x,y,w,h,10,10,280,280);}else if(category==='accessories'){if(index<0){c.font='italic 32px Georgia';c.textAlign='center';c.fillStyle='#786d60';c.fillText(t('Just you.'),150,150);}else{if(index<3){const boxes=[[35,877,375,336],[440,905,385,276],[866,892,368,339]];const [x,y,w,h]=boxes[index];c.drawImage(images.wardrobe,x,y,w,h,15,25,270,250);}else{const j=images.jewelry,size=j.width/3;c.drawImage(j,(index-3)*size,0,size,size,10,10,280,280);}}}else if(category==='earrings'||category==='bracelets'){if(index<0){c.font='italic 32px Georgia';c.textAlign='center';c.fillStyle='#786d60';c.fillText(t('Less is more.'),150,150);}else{const j=images.jewelry,size=j.width/3;c.drawImage(j,index*size,(category==='earrings'?1:2)*size,size,size,10,10,280,280);}}else{const doll=renderDoll({...state,outfit:0,shoes:index});c.drawImage(doll,78,710,144,180,30,0,240,300);}}

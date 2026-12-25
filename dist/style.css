@@ -15,9 +15,7 @@
 .character-controls{position:absolute;top:12px;left:3%;right:3%;z-index:3;display:grid;gap:5px;justify-items:center}.control-row{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.control-row>span{background:#29241fdd;color:var(--paper);font:11px 'DM Sans',sans-serif;letter-spacing:1.4px;text-transform:uppercase;padding:8px 9px}.control-row button{background:var(--paper);font-size:13px;padding:7px 9px;box-shadow:0 2px 6px #0002}.control-row button[aria-pressed=true]{background:var(--wine);color:var(--paper)}#style-filters[hidden]{display:none}@media(max-width:720px){.character-controls{top:8px;left:8px;right:8px;gap:4px}.control-row{gap:3px}.control-row>span,.control-row button{font-size:10px;padding:6px 7px}.stage>canvas{height:calc(100% - 145px)}.inventory:has(.item:nth-child(7)){grid-template-columns:repeat(3,1fr)}}
 #toast{visibility:hidden;pointer-events:none}#toast.visible{visibility:visible}
 /* Motion and polish: gentle sway, tactile buttons, softer entrances. */
-.stage>canvas{transform-origin:50% 100%;animation:sway 7s ease-in-out infinite,breathe 3.3s ease-in-out infinite}
-@keyframes breathe{50%{scale:1.004 1.009}}
-@keyframes sway{0%,100%{rotate:-.35deg}50%{rotate:.35deg}}
+.stage>canvas{transform-origin:50% 100%}
 @keyframes rise{from{opacity:0;translate:0 10px}}
 @keyframes pop{0%{scale:0}70%{scale:1.25}}
 @keyframes fade{from{opacity:0;translate:0 14px}}
@@ -46,7 +44,7 @@ dialog[open]{animation:fade .3s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{
 .story-list{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px;counter-reset:day}.story-card{border:1px solid var(--line);padding:16px 20px;border-left:3px solid var(--wine)}.story-card h3{font-size:26px;font-style:italic;margin:0 0 6px}.story-card p{font:14px/1.7 'DM Sans',sans-serif;margin:0}.story-card .dialog-button{margin-top:12px;font-size:16px;padding:9px 16px}.story-card.locked{opacity:.5;border-left-color:var(--line)}.story-card.done h3:after{content:' ★';color:var(--wine);font-style:normal}.story-outro{font-style:italic;font-size:20px;line-height:1.5;color:var(--wine);margin-top:10px!important;font-family:'Cormorant Garamond',Georgia,serif!important}
 @media(max-width:720px){nav{gap:20px}.nav{font-size:17px}}
 /* Two Nanas: the one not being styled waits behind, a little smaller and dimmer. */
-#character{left:58%}#partner{left:31%;transform:translateX(-50%) scale(.86);opacity:.9;filter:brightness(.82) drop-shadow(4px 6px 6px #0004);cursor:pointer;animation-delay:-2.5s,-1.2s;transition:filter .25s}#partner:hover{filter:brightness(1) drop-shadow(4px 6px 6px #0004)}
+#character{left:58%}#partner{left:31%;transform:translateX(-50%) scale(.86);opacity:.9;filter:brightness(.82) drop-shadow(4px 6px 6px #0004);cursor:pointer;transition:filter .25s}#partner:hover{filter:brightness(1) drop-shadow(4px 6px 6px #0004)}
 @media(min-width:721px){.stage>canvas{height:calc(100% - 220px)}}@media(min-width:721px) and (max-width:1100px){.stage>canvas{height:calc(100% - 250px)}}
 @media(max-width:720px){.stage>canvas{height:calc(100% - 180px)}#character{left:60%}#partner{left:30%}}
 /* Tonight's look moves to the right so the character standing behind stays fully visible. */
